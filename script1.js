@@ -1,79 +1,151 @@
-// Quando o DOM for completamente carregado, chama a função que lista os livros cadastrados
-document.addEventListener('DOMContentLoaded', carregarLivros);
+document.addEventListener("DOMContentLoaded", () => {
+  const form = document.querySelector("#formProduto");
+  const mensagem = document.querySelector("#produtoMessage");
+  const tabela = document.querySelector("#tabelaProdutos tbody");
+  let editarId = null;
 
-// Adiciona um evento de clique no elemento com id "form-livro"
-document.querySelector('#form-livro').addEventListener('click', async function(event) {
-  event.preventDefault(); // Impede que o formulário recarregue a página ao ser enviado
+  buscarProdutos();
 
-  // Coleta os valores digitados pelo usuário nos campos do formulário
-  const titulo = document.querySelector("#titulo").value;
-  const autor = document.querySelector('#autor').value;
-  const ano_publicacao = document.querySelector('#ano_publicacao').value;
-  const genero = document.querySelector('#genero').value;
-  const resumo = document.querySelector('#resumo').value;
+  // Cadastrar / Atualizar
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
 
-  try {
-      // Envia os dados para o backend usando uma requisição POST
-      const res = await fetch('http://192.168.1.5:3000/livros', {
+    const nome = document.querySelector("#nomeProduto").value.trim();
+    const descricao = document.querySelector("#descProduto").value.trim();
+    const preco = parseFloat(document.querySelector("#precoProduto").value);
+    const quantidade = parseInt(document.querySelector("#qtdeProduto").value);
+    const categoria = document.querySelector("#categoriaProduto").value.trim();
+
+    if (!nome || isNaN(preco) || isNaN(quantidade)) {
+      mensagem.style.color = "red";
+      mensagem.textContent = "Preencha os campos obrigatórios corretamente!";
+      return;
+    }
+
+    try {
+      let res;
+      if (editarId) {
+        res = await fetch(`http://192.168.1.46:3000/produtos/${editarId}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            nome_produto: nome,
+            descricao,
+            preco,
+            quant_estoque: quantidade,
+            categoria,
+          }),
+        });
+      } else {
+        res = await fetch("http://192.168.1.46:3000/produtos", {
           method: "POST",
-          headers: {
-              "Content-Type": "application/json" // Informa que o corpo da requisição está em JSON
-          },
-          body: JSON.stringify({ 
-              titulo: titulo, 
-              autor: autor,
-              ano_publicacao: ano_publicacao, 
-              genero: genero,
-              resumo: resumo
-          }) // Converte os dados em JSON
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            nome_produto: nome,
+            descricao,
+            preco,
+            quant_estoque: quantidade,
+            categoria,
+          }),
+        });
+      }
+
+      const data = await res.json().catch(() => null);
+
+      if (res.ok) {
+        mensagem.style.color = "green";
+        mensagem.textContent = editarId
+          ? "Produto atualizado com sucesso!"
+          : "Produto cadastrado com sucesso!";
+        form.reset();
+        editarId = null;
+        document.querySelector("#btnCadastrar").textContent = "Cadastrar Produto";
+        buscarProdutos();
+      } else {
+        mensagem.style.color = "red";
+        mensagem.textContent = (data && data.message) || "Erro na operação.";
+      }
+    } catch (err) {
+      console.error(err);
+      mensagem.style.color = "red";
+      mensagem.textContent = "Erro de comunicação com o servidor.";
+    }
+  });
+
+  // Buscar produtos
+  async function buscarProdutos() {
+    tabela.innerHTML = "<tr><td colspan='6'>Carregando...</td></tr>";
+    try {
+      const res = await fetch("http://192.168.1.46:3000/produtos");
+      const produtos = await res.json().catch(() => []);
+
+      tabela.innerHTML = "";
+      produtos.forEach((prod) => {
+        const tr = document.createElement("tr");
+        [prod.nome_produto, prod.descricao || "", prod.preco ?? "", prod.quant_estoque ?? "", prod.categoria || ""]
+          .forEach((val) => {
+            const td = document.createElement("td");
+            td.textContent = val;
+            tr.appendChild(td);
+          });
+
+        const tdAcoes = document.createElement("td");
+        const btnEditar = document.createElement("button");
+        btnEditar.textContent = "✏️";
+        btnEditar.onclick = () => editarProduto(prod.id_produto);
+
+        const btnExcluir = document.createElement("button");
+        btnExcluir.textContent = "🗑️";
+        btnExcluir.onclick = () => excluirProduto(prod.id_produto);
+
+        tdAcoes.appendChild(btnEditar);
+        tdAcoes.appendChild(btnExcluir);
+        tr.appendChild(tdAcoes);
+
+        tabela.appendChild(tr);
       });
 
-      // Se a resposta for bem-sucedida, exibe um alerta
-      if (res.ok) {
-          alert('Livro cadastrado com sucesso!!');
+      if (produtos.length === 0) {
+        tabela.innerHTML = "<tr><td colspan='6'>Nenhum produto cadastrado.</td></tr>";
       }
-  } catch (error) {
-      // Se der erro na requisição (ex: servidor offline), exibe no console
-      console.error("Erro ao cadastrar seu livro", error);
+    } catch (err) {
+      console.error(err);
+      tabela.innerHTML = "<tr><td colspan='6'>Erro ao carregar produtos.</td></tr>";
+    }
   }
+
+  // Editar produto
+  window.editarProduto = async (id) => {
+    try {
+      const res = await fetch("http://192.168.1.46:3000/produtos");
+      const produtos = await res.json();
+      const prod = produtos.find((p) => p.id_produto === id);
+      if (!prod) return alert("Produto não encontrado.");
+
+      document.querySelector("#nomeProduto").value = prod.nome_produto;
+      document.querySelector("#descProduto").value = prod.descricao || "";
+      document.querySelector("#precoProduto").value = prod.preco ?? "";
+      document.querySelector("#qtdeProduto").value = prod.quant_estoque ?? "";
+      document.querySelector("#categoriaProduto").value = prod.categoria || "";
+      document.querySelector("#btnCadastrar").textContent = "Atualizar Produto";
+      editarId = id;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch (err) {
+      console.error(err);
+      alert("Erro ao carregar produto para edição.");
+    }
+  };
+
+  // Excluir produto
+  window.excluirProduto = async (id) => {
+    if (!confirm("Deseja realmente excluir este produto?")) return;
+    try {
+      const res = await fetch(`http://192.168.1.46:3000/produtos/${id}`, { method: "DELETE" });
+      if (res.ok) buscarProdutos();
+      else alert("Erro ao excluir produto.");
+    } catch (err) {
+      console.error(err);
+      alert("Erro de comunicação com o servidor.");
+    }
+  };
 });
-  
-// Função que busca os livros cadastrados no backend e renderiza na tela
-async function carregarLivros() {
-  try {
-      // Faz uma requisição GET para obter a lista de livros cadastrados
-      const res = await fetch('http://192.168.1.5:3000/livrosCad');
-
-      if (res.status == 200) {
-          // Converte a resposta JSON em um array de objetos livro
-          const livros = await res.json();
-          console.log("Achamos o(os) livro(os)", livros);
-
-          // Seleciona a lista onde os livros serão exibidos
-          const listaLivros = document.querySelector('#lista-livros');
-          listaLivros.innerHTML = ''; // Limpa a lista antes de renderizar os novos itens
-
-          
-          livros.forEach(livro => {
-              const card = document.createElement('div');
-              card.classList.add('card');
-
-              card.innerHTML = `
-                <h3>${livro.titulo}</h3>
-                <p><strong>Autor:</strong> ${livro.autor}</p>
-                <p><strong>Ano:</strong> ${livro.ano_publicacao}</p>
-                <p><strong>Gênero:</strong> ${livro.genero}</p>
-                <p><strong>Resumo:</strong> ${livro.resumo}</p>
-              `;
-
-              listaLivros.appendChild(card);
-          });
-      } else {
-          // Exibe erro no console se a resposta não for 200
-          console.error("Erro ao buscar seus livros:", res.status);
-      }
-  } catch (error) {
-      // Exibe erro no console se houver falha na conexão
-      console.error("Erro de conexão:", error);
-  }
-}

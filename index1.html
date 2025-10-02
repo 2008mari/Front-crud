@@ -1,56 +1,75 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cadastro de Livros</title>
+  <title>Cadastro de Produtos</title>
   <link rel="stylesheet" href="style1.css" />
 </head>
+
 <body>
-  
+
   <div class="container">
-    
+
     <!-- FORMULÁRIO À ESQUERDA -->
-    <form id="form-livro">
-      <h2>Cadastrar Livro</h2>
-    <br>
+    <form id="formProduto">
+      <h2>Cadastrar Produto</h2>
+      <p id="produtoMessage"></p>
+      <input type="hidden" id="produtoId" />
+
       <div class="campos-form">
         <div class="campo">
-          <label for="titulo">Titulo:</label>
-          <input type="text" id="titulo" name="titulo" required />
+          <label for="nomeProduto">Nome:</label>
+          <input type="text" id="nomeProduto" name="nomeProduto" required />
         </div>
 
         <div class="campo">
-          <label for="genero">Gênero:</label>
-          <input type="text" id="genero" name="genero" required />
+          <label for="descProduto">Descrição:</label>
+          <textarea id="descProduto" name="descProduto" required></textarea>
         </div>
 
         <div class="campo">
-          <label for="data">Data:</label>
-          <input type="number" id="ano_publicacao" name="data" required />
+          <label for="precoProduto">Preço:</label>
+          <input type="number" id="precoProduto" name="precoProduto" required />
         </div>
 
         <div class="campo">
-          <label for="autor">Autor:</label>
-          <input type="text" id="autor" name="autor" required />
+          <label for="qtdeProduto">Quantidade no Estoque:</label>
+          <input type="number" id="qtdeProduto" name="qtdeProduto" required />
         </div>
 
         <div class="campo">
-          <label for="resumo">Resumo:</label>
-          <textarea id="resumo" name="resumo" required></textarea>
+          <label for="categoriaProduto">Categoria:</label>
+          <input type="text" id="categoriaProduto" name="categoriaProduto" required />
         </div>
       </div>
 
-      <button type="submit">Cadastrar Livro</button>
+      <button type="submit" id="btnCadastrar">Cadastrar Produto</button>
     </form>
 
-    <!-- LISTA DE LIVROS À DIREITA -->
-    <div id="lista-livros">
-      <h2>Livros Cadastrados</h2>
+    <!-- TABELA À DIREITA -->
+    <div>
+      <h2>Produtos Cadastrados</h2>
+      <table id="tabelaProdutos" border="1">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Descrição</th>
+            <th>Preço</th>
+            <th>Quantidade</th>
+            <th>Categoria</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+        </tbody>
+      </table>
     </div>
 
   </div>
 
   <script src="script1.js"></script>
 </body>
+
 </html>
