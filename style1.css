@@ -7,7 +7,7 @@
 
 body {
   font-family: 'Times New Roman', Times, serif;
-  background-color: rgb(176, 203, 194);
+  background-image: url('https://s2-oglobo.glbimg.com/9ZhBOSojJWmr7r7tYtptNBhWwoo=/0x0:1600x1107/888x0/smart/filters:strip_icc()/i.s3.glbimg.com/v1/AUTH_da025474c0c44edd99332dddb09cabe8/internal_photos/bs/2023/Z/R/HNX0JTSuaKPpQHSA28Rg/00000175-p.jpg');
   padding: 20px;
 }
 
@@ -21,7 +21,7 @@ body {
 /* Estilizando o formulário */
 form {
   flex: 1;
-  background-color: #add8e6; /* Azul claro sólido */
+  background-color: #c8ade6; /* Azul claro sólido */
   padding: 20px;
   border-radius: 8px;
   box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
@@ -57,7 +57,7 @@ textarea {
 button {
   margin-top: 15px;
   padding: 12px;
-  background-color: #00aaff; /* Azul forte para botão */
+  background-color: #a563e3; /* Azul forte para botão */
   color: #ffffff;
   border: none;
   border-radius: 4px;
@@ -65,13 +65,13 @@ button {
 }
 
 button:hover {
-  background-color: #0077cc; /* Azul mais escuro ao passar o mouse */
+  background-color: #9c4cb2; /* Azul mais escuro ao passar o mouse */
 }
 
 /* Área da tabela de produtos */
 #tabelaProdutos {
   flex: 1;
-  background-color: #add8e6; /* Azul claro sólido */
+  background-color: #e1ade6; /* Azul claro sólido */
   border-collapse: collapse;
   width: 100%;
   border-radius: 8px;
@@ -87,13 +87,13 @@ button:hover {
 }
 
 #tabelaProdutos th {
-  background-color: #87cefa; /* Azul um pouco mais intenso no cabeçalho */
+  background-color: #d987fa; /* Azul um pouco mais intenso no cabeçalho */
 }
 
 #tabelaProdutos td {
-  background-color: #add8e6; /* Azul claro nas células */
+  background-color: #ddade6; /* Azul claro nas células */
 }
 
 #tabelaProdutos tr:hover td {
-  background-color: #b0e0e6; /* Azul ainda mais claro ao passar mouse */
+  background-color: #dcb0e6; /* Azul ainda mais claro ao passar mouse */
 }
